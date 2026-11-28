@@ -1,0 +1,588 @@
+---
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import CodeBrowser from '../../components/CodeBrowser.svelte';
+import { fileHtml, listFiles, repoUrl } from '../../lib/github';
+import { claudeCanEmbed, claudeEmbedSrc, claudePageUrl } from '../../lib/embeds';
+
+export async function getStaticPaths() {
+  return (await getCollection('projects')).map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props as { project: CollectionEntry<'projects'> };
+const p = project.data;
+const home = (await getEntry('home', 'home'))!.data;
+const accent = { pink: 'var(--pink)', yellow: 'var(--yellow)', blue: 'var(--cyan)' };
+
+// Code browsers are built here so the first file shows without JavaScript.
+const browsers = new Map<string, { files: string[]; initialPath: string; initialHtml: string; url: string }>();
+for (const chapter of p.chapters) {
+  for (const block of chapter.blocks) {
+    if (block.discriminant !== 'github') continue;
+    const files = await listFiles(block.value);
+    const initialPath = files.find((f) => /^readme\.md$/i.test(f)) ?? files[0];
+    browsers.set(JSON.stringify(block.value), {
+      files,
+      initialPath,
+      initialHtml: initialPath ? await fileHtml(block.value, initialPath) : '',
+      url: repoUrl(block.value),
+    });
+  }
+}
+const waveY =
+  'M20 0' +
+  Array.from({ length: 4 }, (_, i) => ` C 40 ${450 * i + 75}, 40 ${450 * i + 150}, 20 ${450 * i + 225} S 0 ${450 * i + 375}, 20 ${450 * (i + 1)}`).join('');
+const waveX =
+  'M0 14' +
+  Array.from({ length: 8 }, (_, i) => ` C ${180 * i + 30} 0, ${180 * i + 60} 0, ${180 * i + 90} 14 S ${180 * i + 150} 28, ${180 * (i + 1)} 14`).join('');
+const strips = [
+  { label: 'Art', href: '/art', color: 'var(--yellow)', tint: 'var(--yellow-tint)', z: 2 },
+  { label: 'Work', href: '/work', color: 'var(--cyan)', tint: 'var(--cyan-tint)', z: 3 },
+];
+---
+
+<Base title={`${p.title} · ${home.name}`} description={p.summary}>
+  <div class="frame">
+    <a class="side hello-side" href="/" aria-label={`Back to ${home.name}'s home page`}>
+      <Image class="portrait" src={home.portrait} width={144} height={144} alt="" />
+      <span class="side-label hello-label">{home.greeting}</span>
+    </a>
+
+    <main>
+      <svg class="edge" aria-hidden="true" viewBox="0 0 44 1800" preserveAspectRatio="none">
+        <path d={`${waveY} L 44 1800 L 44 0 Z`} fill="var(--pink-pale)"></path>
+        <path d={waveY} fill="none" stroke="var(--ink)" stroke-width="5" vector-effect="non-scaling-stroke"></path>
+      </svg>
+      <svg class="edge-x" aria-hidden="true" viewBox="0 0 1440 30" preserveAspectRatio="none">
+        <path d={`${waveX} L 1440 30 L 0 30 Z`} fill="var(--pink-pale)"></path>
+        <path d={waveX} fill="none" stroke="var(--ink)" stroke-width="5" vector-effect="non-scaling-stroke"></path>
+      </svg>
+      <div class="column">
+        <header class="head">
+          <h1>{p.title}</h1>
+          <a class="pill back" href="/projects" aria-label="Back to all projects">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg>
+            <span class="back-text">Projects</span>
+          </a>
+        </header>
+
+        <div class="body">
+          <section class="overview" aria-label="Overview">
+            {p.heroImages.length > 0 && (
+              <div class="hero">
+                {p.heroImages.map((h, i) => (
+                  <Image src={h.image} alt={h.alt} widths={[400, 800, 1200]} sizes="(max-width: 759px) 70vw, 600px" class={`hero-img hero-img-${i}`} loading="eager" />
+                ))}
+              </div>
+            )}
+            <div class="intro-cols">
+              <div class="purpose">
+                <h2>Purpose</h2>
+                {p.purposeLead && <p class="lead">{p.purposeLead}</p>}
+                {p.purposeBody && <p>{p.purposeBody}</p>}
+              </div>
+              {p.learned.length > 0 && (
+                <div class="learned">
+                  <h2>What I learned</h2>
+                  <ul>{p.learned.map((l) => <li>{l}</li>)}</ul>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {p.chapters.map((chapter) => (
+            <section class="chapter" aria-label={chapter.title} style={`--accent: ${accent[chapter.accent]}`}>
+              <h2>{chapter.title}</h2>
+              <div class="grid">
+                {chapter.blocks.map((block) => {
+                  if (block.discriminant === 'text') return <p class="text">{block.value.body}</p>;
+                  if (block.discriminant === 'image')
+                    return (
+                      <div class:list={['media', block.value.width]}>
+                        <Image src={block.value.image} alt={block.value.alt} widths={[600, 1000, 1400]} sizes="(max-width: 759px) 100vw, 1000px" class="framed" />
+                      </div>
+                    );
+                  if (block.discriminant === 'figma')
+                    return (
+                      <figure class:list={['media', 'figma', block.value.width]}>
+                        <iframe src={block.value.url} title={`${block.value.label} in Figma`} loading="lazy" allowfullscreen></iframe>
+                        <figcaption><a href={block.value.url.replace('embed.figma.com', 'www.figma.com')} target="_blank" rel="noopener noreferrer">Open {block.value.label} in Figma<span class="visually-hidden"> (opens in a new tab)</span></a></figcaption>
+                      </figure>
+                    );
+                  if (block.discriminant === 'claude') {
+                    const src = claudeEmbedSrc(block.value.embed);
+                    const previews = block.value.previews ?? [];
+                    if (!claudeCanEmbed(src) && previews.length > 0) {
+                      return (
+                        <figure class="media full artifact-previews">
+                          <ul>
+                            {previews.map((pv, k) => (
+                              <li style={`rotate: ${[-0.8, 0.6, 0.5, -0.6][k % 4]}deg`}>
+                                <Image src={pv.image} alt={pv.caption} widths={[600, 900, 1200]} sizes="(max-width: 759px) 100vw, 500px" />
+                                <span>{pv.caption}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          <figcaption>
+                            <a class="pill" href={src} target="_blank" rel="noopener noreferrer">View {block.value.label} in Claude<span class="visually-hidden"> (opens in a new tab)</span></a>
+                          </figcaption>
+                        </figure>
+                      );
+                    }
+                    if (!claudeCanEmbed(src)) {
+                      console.warn(
+                        `[case study] "${block.value.label}" links to a private Claude page, which can't be embedded. ` +
+                          'Publish the artifact in Claude, click "Get embed code", and paste that in Keystatic, or add preview images. Showing a link instead.',
+                      );
+                      return (
+                        <a class:list={['media', 'artifact-card', block.value.width]} href={src} target="_blank" rel="noopener noreferrer">
+                          <span class="artifact-card-title">{block.value.label}</span>
+                          <span class="pill">View in Claude<span class="visually-hidden"> (opens in a new tab)</span></span>
+                        </a>
+                      );
+                    }
+                    return (
+                      <figure class:list={['media', 'figma', 'claude', block.value.width]}>
+                        <iframe src={src} title={block.value.label} style={`height: ${block.value.height}px`} loading="lazy" allow="clipboard-write" allowfullscreen></iframe>
+                        <figcaption><a href={claudePageUrl(src)} target="_blank" rel="noopener noreferrer">Open {block.value.label} in Claude<span class="visually-hidden"> (opens in a new tab)</span></a></figcaption>
+                      </figure>
+                    );
+                  }
+                  if (block.discriminant === 'palette')
+                    return (
+                      <ul class="palette" aria-label="Colour palette">
+                        {block.value.colors.map((c) => (
+                          <li><span class="swatch" style={`background: ${c.hex}`}></span><strong>{c.name}</strong><span>{c.hex}</span></li>
+                        ))}
+                      </ul>
+                    );
+                  const b = browsers.get(JSON.stringify(block.value))!;
+                  return (
+                    <div class="media full">
+                      <CodeBrowser client:visible files={b.files} initialPath={b.initialPath} initialHtml={b.initialHtml} base={`/code/${project.id}`} repoName={block.value.repo} />
+                      <a class="repo-link" href={b.url} target="_blank" rel="noopener noreferrer">See the whole repo on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+    </main>
+
+    {strips.map((s) => (
+      <a class="side strip" href={s.href} style={`--color: ${s.color}; --tint: ${s.tint}; z-index: ${s.z}`}>
+        <svg class="edge" aria-hidden="true" viewBox="0 0 44 1800" preserveAspectRatio="none">
+          <path d={`${waveY} L 44 1800 L 44 0 Z`} fill={s.color}></path>
+          <path d={waveY} fill="none" stroke="var(--ink)" stroke-width="5" vector-effect="non-scaling-stroke"></path>
+        </svg>
+        <svg class="edge-x" aria-hidden="true" viewBox="0 0 1440 30" preserveAspectRatio="none">
+          <path d={`${waveX} L 1440 30 L 0 30 Z`} fill={s.color}></path>
+          <path d={waveX} fill="none" stroke="var(--ink)" stroke-width="5" vector-effect="non-scaling-stroke"></path>
+        </svg>
+        <span class="side-label">{s.label}</span>
+      </a>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .frame {
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .side {
+    position: relative;
+    flex: 0 0 128px;
+    color: var(--ink);
+    text-decoration: none;
+    background: var(--color, var(--cream));
+  }
+  .side:hover {
+    color: var(--ink);
+  }
+  .side:focus-visible {
+    outline-offset: -10px;
+  }
+  .side-label {
+    position: absolute;
+    left: 30px;
+    bottom: 36px;
+    writing-mode: vertical-rl;
+    font-family: var(--display);
+    font-size: 56px;
+    line-height: 1;
+    text-shadow: 2px 2px 0 var(--tint), 4px 4px 0 var(--cream);
+  }
+  .hello-label {
+    left: 34px;
+    font-size: 52px;
+    line-height: 0.95;
+    text-shadow: 2px 2px 0 var(--pink), 4px 4px 0 var(--yellow), 6px 6px 0 var(--cyan);
+  }
+  .hello-side :global(.portrait) {
+    position: absolute;
+    left: 10px;
+    top: 32px;
+    width: 72px;
+    height: 72px;
+    border: 4px solid var(--ink);
+    border-radius: var(--blob);
+    object-fit: cover;
+    animation: blob 14s ease-in-out infinite;
+  }
+  .edge {
+    position: absolute;
+    left: -38px;
+    top: 0;
+    width: 44px;
+    height: 200%;
+    pointer-events: none;
+    animation: flow-y 200s linear infinite;
+  }
+  .edge-x {
+    display: none;
+  }
+  main {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    background: var(--pink-pale);
+  }
+  .column {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .head {
+    flex: none;
+    padding: var(--pad) calc(var(--pad) + 28px) 16px var(--pad);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 16px;
+    background: var(--pink-pale);
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: min(92px, 7.6cqw);
+    line-height: 1;
+    text-shadow: 0.034em 0.034em 0 var(--pink), 0.067em 0.067em 0 var(--cream);
+  }
+  .back {
+    flex: none;
+  }
+  .body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px calc(var(--pad) + 28px) clamp(56px, 6cqw, 88px) var(--pad);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(64px, 7cqw, 104px);
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    line-height: 1;
+  }
+  p {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* overview */
+  .overview {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(32px, 4cqw, 48px);
+  }
+  .hero {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding-top: clamp(20px, 3cqw, 36px);
+  }
+  .hero :global(.hero-img) {
+    height: auto;
+  }
+  .hero :global(.hero-img-0) {
+    width: 66%;
+  }
+  .hero :global(.hero-img-1) {
+    width: 27%;
+    margin-left: -5%;
+  }
+  .intro-cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px 56px;
+  }
+  .purpose {
+    flex: 2 1 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .learned {
+    flex: 1 1 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .overview h2 {
+    font-size: clamp(34px, 4cqw, 46px);
+  }
+  .lead {
+    max-width: 30em;
+    font-size: 24px;
+    line-height: 1.45;
+  }
+  .learned ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 20px;
+    line-height: 1.4;
+  }
+
+  /* chapters */
+  .chapter {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .chapter h2 {
+    font-size: clamp(40px, 5cqw, 64px);
+    text-shadow: 0.04em 0.04em 0 var(--accent), 0.08em 0.08em 0 var(--cream);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+    gap: 28px 48px;
+    align-items: start;
+  }
+  .media.full {
+    grid-column: 1 / -1;
+  }
+  .media :global(.framed) {
+    width: 100%;
+    height: auto;
+    border: 5px solid var(--ink);
+    border-radius: 26px;
+    rotate: -0.6deg;
+    display: block;
+  }
+  .figma {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .figma iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 5px solid var(--ink);
+    border-radius: 26px;
+    background: var(--cream);
+  }
+  .figma.half iframe {
+    aspect-ratio: 4 / 3;
+  }
+  /* Screenshots of an artifact that can't be embedded, with a link to it */
+  .artifact-previews {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .artifact-previews ul {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+    gap: 32px 28px;
+  }
+  .artifact-previews li {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-weight: 700;
+  }
+  .artifact-previews li :global(img) {
+    width: 100%;
+    height: auto;
+    border: 5px solid var(--ink);
+    border-radius: 20px;
+    display: block;
+  }
+  /* Shown instead of an embed when the link can't be framed */
+  .artifact-card {
+    min-height: 220px;
+    padding: 28px;
+    border: 5px solid var(--ink);
+    border-radius: 26px;
+    background: var(--cream);
+    color: var(--ink);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .artifact-card:hover {
+    color: var(--ink);
+  }
+  .artifact-card-title {
+    font-family: var(--display);
+    font-size: clamp(28px, 3cqw, 40px);
+    line-height: 1.1;
+  }
+  .artifact-card.full {
+    grid-column: 1 / -1;
+  }
+  /* Claude artifacts set their own height rather than a fixed shape */
+  .claude iframe,
+  .claude.half iframe {
+    aspect-ratio: auto;
+    max-height: 85vh;
+  }
+  .figma a,
+  .repo-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    text-underline-offset: 5px;
+  }
+  .repo-link {
+    margin-top: 16px;
+    font-size: 20px;
+  }
+  .palette {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-self: center;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 18px clamp(12px, 1.4cqw, 18px);
+  }
+  .palette li {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .palette strong {
+    font-size: 16px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .palette span:last-child {
+    font-size: 14px;
+  }
+  .swatch {
+    width: 100%;
+    aspect-ratio: 5 / 6;
+    max-height: 92px;
+    border: 5px solid var(--ink);
+    border-radius: var(--blob);
+  }
+  .palette li:nth-child(2) .swatch { border-radius: 42% 58% 60% 40% / 44% 40% 60% 56%; }
+  .palette li:nth-child(3) .swatch { border-radius: 62% 38% 46% 54% / 60% 46% 54% 40%; }
+  .palette li:nth-child(4) .swatch { border-radius: 48% 52% 60% 40% / 56% 42% 58% 44%; }
+  .palette li:nth-child(5) .swatch { border-radius: 56% 44% 42% 58% / 46% 58% 42% 54%; }
+
+  /* phones: the page scrolls, title and back button stay pinned */
+  @media (max-width: 759px) {
+    .frame {
+      flex-direction: column;
+      height: auto;
+      overflow: clip;
+    }
+    .side {
+      flex: none;
+    }
+    .hello-side {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px 44px;
+    }
+    .hello-side :global(.portrait) {
+      position: static;
+    }
+    .side-label,
+    .hello-label {
+      position: static;
+      writing-mode: horizontal-tb;
+    }
+    .strip {
+      height: 132px;
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+    }
+    .strip .side-label {
+      font-size: 48px;
+    }
+    .edge {
+      display: none;
+    }
+    .edge-x {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: -24px;
+      width: 200%;
+      height: 30px;
+      pointer-events: none;
+      animation: flow-x 60s linear infinite;
+    }
+    .column {
+      height: auto;
+    }
+    .head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding: 24px;
+    }
+    h1 {
+      font-size: 32px;
+    }
+    .back {
+      padding: 0;
+    }
+    .back-text {
+      display: none;
+    }
+    .body {
+      overflow: visible;
+      padding: 8px 24px 56px;
+    }
+    .palette {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

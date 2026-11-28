@@ -1,0 +1,14 @@
+name: Szymon Dawidowski
+greeting: Hello!
+intro: I am a software and hardware engineer. This is where I keep my engineering projects and my art.
+portrait: ../../assets/site/portrait.jpg
+links:
+  - label: LinkedIn
+    url: https://www.linkedin.com/in/szymon-dawidowski/
+    icon: linkedin
+  - label: Instagram
+    url: https://www.instagram.com/szyart_/
+    icon: instagram
+  - label: Github
+    url: https://github.com/SzymonDawi
+    icon: github

@@ -1,0 +1,108 @@
+@import '@fontsource/bagel-fat-one';
+@import '@fontsource/lato/400.css';
+@import '@fontsource/lato/700.css';
+
+:root {
+  --cream: #fafaf0;
+  --ink: #3e343c;
+  --pink: #f98ba9;
+  --yellow: #fdd77c;
+  --cyan: #5ed3da;
+  --pink-tint: #ffc4d3;
+  --yellow-tint: #fff0c4;
+  --cyan-tint: #c4f3f5;
+  --pink-pale: #ffe1e8;
+  --link-hover: #8a1f45;
+  --display: 'Bagel Fat One', 'Arial Black', sans-serif;
+  --body: Lato, 'Helvetica Neue', Arial, sans-serif;
+  --pad: clamp(24px, 3vw, 48px);
+  --ease: cubic-bezier(0.5, 0.02, 0.15, 1);
+  --blob: 58% 42% 38% 62% / 52% 60% 40% 48%;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--ink);
+}
+a:hover {
+  color: var(--link-hover);
+}
+:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The "Back"/"Close" pill used across the site */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--ink);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pill:hover {
+  color: var(--cream);
+  background: #1f181e;
+}
+
+@keyframes blob {
+  0%,
+  100% {
+    border-radius: 58% 42% 38% 62% / 52% 60% 40% 48%;
+  }
+  33% {
+    border-radius: 42% 58% 60% 40% / 44% 40% 60% 56%;
+  }
+  66% {
+    border-radius: 62% 38% 46% 54% / 60% 46% 54% 40%;
+  }
+}
+@keyframes flow-y {
+  to {
+    transform: translateY(-50%);
+  }
+}
+@keyframes flow-x {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* People who ask their system for less motion still get the slow background
+   motion and fades; the big movements are switched off in each component. */

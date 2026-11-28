@@ -1,0 +1,80 @@
+intro: >-
+  I graduated in computer systems engineering from the University of Auckland in
+  2022, and have been building backends at Phantom since 2021.
+jobs:
+  - employer: Phantom
+    roles:
+      - title: Senior Backend Developer
+        period: Dec 2025 - Present
+        achievements:
+          - >-
+            Designed and built a secure sweepstakes platform for Google Play,
+            supporting high-value user engagement campaigns.
+          - >-
+            Lead backend development for Google Play Points Perks, owning
+            feature design, implementation, and delivery.
+          - >-
+            Rebuilt a translation management system using Google Sheets
+            integration, enabling non-technical clients to manage content
+            independently.
+          - >-
+            Improved codebase maintainability and development velocity through
+            targeted refactoring initiatives.
+        clientProjects: []
+      - title: Intermediate Backend Developer
+        period: Mar 2023 - Nov 2025
+        achievements:
+          - >-
+            Designed backend architecture using Django, GraphQL, and headless
+            CMS (Wagtail).
+          - >-
+            Managed GCP infrastructure and deployments, improving reliability
+            and scalability.
+          - Built and maintained CI/CD pipelines using GitHub Actions.
+          - >-
+            Built a real-time content synchronisation system using Firestore,
+            enabling live updates across distributed clients
+          - >-
+            Designed and maintained scalable APIs supporting hundreds of
+            thousands of global users in over 7 markets and 6 different
+            languages.
+          - >-
+            Led backend development initiatives, aligning technical solutions
+            with client specifications.
+          - >-
+            Designed and built a real-time multiplayer backend using Firebase
+            RTDB, prioritizing latency, usability, and scalability.
+        clientProjects:
+          - label: Diamond Valley 2023
+            link: https://phq.nz/our-work/diamond-valley-korea
+            image: ../../assets/work/jobs/0/roles/1/clientProjects/0/image.png
+          - label: Media Design School
+            link: https://phq.nz/our-work/mds-website
+            image: ../../assets/work/jobs/0/roles/1/clientProjects/1/image.png
+          - label: Phantom Site
+            link: https://phq.nz/
+            image: ../../assets/work/jobs/0/roles/1/clientProjects/2/image.png
+          - label: Diamond Castle Japan
+            link: https://phq.nz/our-work/google-play-japans-diamond-castle
+            image: ../../assets/work/jobs/0/roles/1/clientProjects/3/image.png
+      - title: Junior Backend Developer
+        period: Mar 2021 - Feb 2023
+        achievements:
+          - >-
+            Collaborated in cross-functional teams to deliver interactive web
+            experiences.
+          - Built robust backend systems for online event management.
+          - Developed a user management system using TypeScript and FastAPI.
+          - >-
+            Created backend APIs for a platform to host interactive educational
+            quizzes.
+        clientProjects:
+          - label: Youtube Delivery 2022
+            link: https://phq.nz/our-work/youtube-delivery
+            image: ../../assets/work/jobs/0/roles/2/clientProjects/0/image.png
+          - label: Digital Guru
+            link: https://phq.nz/our-work/digital-guru
+            image: ../../assets/work/jobs/0/roles/2/clientProjects/1/image.png
+          - label: Youtube Delivery 2021
+            link: https://phq.nz/our-work/youtube-delivery-2021
+            image: ../../assets/work/jobs/0/roles/2/clientProjects/2/image.png

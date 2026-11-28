@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Pillars from './Pillars.svelte';
+import { loadPillars } from '../lib/content';
+import type { PillarId } from './types';
+
+interface Props {
+  open: PillarId | null;
+}
+const { open } = Astro.props;
+const data = await loadPillars();
+const label = { projects: 'Projects', art: 'Art', work: 'Work' } as const;
+const title = open ? `${label[open]} · ${data.home.name}` : data.home.name;
+---
+
+<Base title={title}>
+  <Pillars client:load {...data} initial={open} />
+</Base>

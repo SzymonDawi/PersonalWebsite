@@ -1,0 +1,166 @@
+title: Personal Website
+year: 2026
+summary: My journey designing and building this website.
+listImage: ../../assets/projects/personal-website/listImage.png
+heroImages:
+  - image: ../../assets/projects/personal-website/heroImages/0/image.png
+    alt: The home page on a laptop, with its three colored pillars
+  - image: ../../assets/projects/personal-website/heroImages/1/image.png
+    alt: The home page on a phone
+purposeLead: >-
+  My aim was to create a website with a unique feel, where I could showcase my
+  digital art and engineering projects.
+purposeBody: >-
+  Along the way I learnt how to build a frontend with NextJS and improved my
+  backend coding in Django and Wagtail. I also picked up design tools like
+  Figma, and a deeper understanding of what it takes to build and deploy a
+  website.
+learned:
+  - How to design a mockup using Figma
+  - Building a frontend using NextJS and URQL
+  - Building a backend with Wagtail and Ariadne
+  - Deploying a production site using Render and AWS
+chapters:
+  - title: Website V1
+    accent: yellow
+    blocks:
+      - discriminant: text
+        value:
+          body: >-
+            My old website was primarily written using HTML and CSS, with a
+            little bit of PHP and JavaScript. It was a generic website with a
+            limited design and colour scheme. I didn't have any plan, I just
+            started coding. This lack of a design plan proved to be detrimental
+            (who would have guessed).
+      - discriminant: text
+        value:
+          body: >-
+            So when I got around to improving it, I decided to learn some design
+            tools and how to create website mockups using Figma. Moving from
+            spontaneous development to something more structured greatly
+            increased the creativity I could express through my website.
+      - discriminant: image
+        value:
+          image: >-
+            ../../assets/projects/personal-website/chapters/0/blocks/2/value/image.png
+          alt: The first version of the website, a plain white grid of six drawings
+          width: full
+  - title: Website V2
+    accent: blue
+    blocks:
+      - discriminant: text
+        value:
+          body: >-
+            I didn't have a specific design in mind. The only thing I knew I
+            wanted was for it to feel fun and unique, with some personality, and
+            not be another standard portfolio website. I started with a colour
+            palette from Canva, which I refined using Colormind.
+      - discriminant: palette
+        value:
+          colors:
+            - name: Base
+              hex: '#FAFAF0'
+            - name: Projects
+              hex: '#F98BA9'
+            - name: Art
+              hex: '#FDD77C'
+            - name: About me
+              hex: '#5ED3DA'
+            - name: Text
+              hex: '#3E343C'
+      - discriminant: text
+        value:
+          body: >-
+            Most websites have the standard navigation bar at the top. Since my
+            site is small and doesn't have deeply nested pages, I decided it
+            would be fine to do something different. It has three sections, each
+            with its own colour. These were randomly assigned. Projects is pink,
+            Art is yellow, and About Me is blue.
+      - discriminant: text
+        value:
+          body: >-
+            This version was built with ReactJS and Antd. It was just a static
+            site with the data stored in JSON files, so it was a pain to update
+            the content.
+      - discriminant: figma
+        value:
+          label: V2 designs
+          url: >-
+            https://embed.figma.com/design/zVDFQvUYGX8Zn0Me5SQyxh/Personal-Site?node-id=1840-3&embed-host=share
+          width: full
+  - title: Website V3
+    accent: pink
+    blocks:
+      - discriminant: text
+        value:
+          body: >-
+            With V2 I had a look that I liked, and there were only a few changes
+            I wanted to make. After searching for ways to display a project
+            portfolio, I found a cool idea with an image overflowing vibe, and
+            used it as inspiration. I redesigned the project page template and
+            broke it down into sections, to help visualise how I would build it
+            in the CMS.
+      - discriminant: figma
+        value:
+          label: V3 designs
+          url: >-
+            https://embed.figma.com/design/zVDFQvUYGX8Zn0Me5SQyxh/Personal-Site?node-id=1840-2&embed-host=share
+          width: half
+  - title: Implementation
+    accent: yellow
+    blocks:
+      - discriminant: text
+        value:
+          body: >-
+            Updating a project in V2 meant pushing a code change to GitHub, so
+            for V3 I wanted a content management system. I chose Wagtail because
+            I use it at work, and configured it in headless mode so I could
+            build the frontend with a popular framework. For the API I used
+            GraphQL.
+      - discriminant: text
+        value:
+          body: >-
+            I also wanted visitors to be able to explore my code without leaving
+            the site, so I built a component that embeds the directory tree and
+            files from GitHub. At first it fetched the tree one file at a time,
+            until I found an endpoint that returns the whole thing in a single
+            call.
+      - discriminant: github
+        value:
+          owner: SzymonDawi
+          repo: PersonalWebsite
+          ref: bc5155bb67cf2b6f6f7e41caa9ade6fca7b35eb8
+          include:
+            - README.md
+            - app
+            - src
+  - title: V4 AI Refresh
+    accent: blue
+    blocks:
+      - discriminant: text
+        value:
+          body: >-
+            I wanted to redesign this website, but I didn't know what direction
+            I wanted to go. So I started to build a designing app that would
+            enable fast iteration with the help of AI. This ended up going no
+            where. BUT I still got Claude to help me refresh the design, This is
+            the site you see now. Below is the artifact that Claude created. 
+      - discriminant: claude
+        value:
+          label: AI designs
+          embed: https://claude.ai/artifact/GapEnoj1xNUz1RHGy9KVBk#page-dcb81aee8d83
+          height: 600
+          width: full
+          previews:
+            - image: >-
+                ../../assets/projects/personal-website/chapters/4/blocks/1/value/previews/0/image.webp
+              caption: A · Pillars, a refresh of the V3 home page
+            - image: >-
+                ../../assets/projects/personal-website/chapters/4/blocks/1/value/previews/1/image.webp
+              caption: B · Garden, built around my flower drawings
+            - image: >-
+                ../../assets/projects/personal-website/chapters/4/blocks/1/value/previews/2/image.webp
+              caption: D · Dive, the backend is below the surface
+            - image: >-
+                ../../assets/projects/personal-website/chapters/4/blocks/1/value/previews/3/image.webp
+              caption: A4 · Pillars with flare, the direction this site grew from
